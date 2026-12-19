@@ -1,0 +1,14 @@
+{
+  "name": "signal-deck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live generative HUD: real-time three.js scenes with a data-dense overlay",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "full": "electron . --fullscreen"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
