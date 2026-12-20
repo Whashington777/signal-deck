@@ -5,6 +5,10 @@
 ![WebGL](https://img.shields.io/badge/Shaders-GLSL%20%2F%20WebGL-990000?style=flat-square)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 
+| ![KD Stream Scene](assets/scene-stream.webp) | ![Training Ring Scene](assets/scene-ring.webp) |
+| :---: | :---: |
+| *Scene 04 · Token Stream Torus* | *Scene 09 · Counter-Rotating Training Ring* |
+
 Real-time generative **3D HUD** built with **Electron** and **Three.js** (plain ES modules, zero bundler). Displays **10 interactive WebGL scenes** visualizing a multi-stage neural pipeline using custom GLSL shaders, floating-point path textures, a multi-pass post-processing chain, and data-dense telemetry overlays.
 
 ## How It Works (Graphics & Architecture)
