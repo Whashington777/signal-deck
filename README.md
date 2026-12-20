@@ -5,16 +5,29 @@
 ![WebGL](https://img.shields.io/badge/Shaders-GLSL%20%2F%20WebGL-990000?style=flat-square)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 
-Real-time generative **3D HUD** built with **Electron** and **Three.js** (`ES modules`, zero bundler). Displays **10 interactive WebGL scenes** visualizing a multi-stage neural pipeline — driven by custom GLSL shaders, float-texture path runners, data-dense HUD panels, and live camera/mouse physics.
+Real-time generative **3D HUD** built with **Electron** and **Three.js** (plain ES modules, zero bundler). Displays **10 interactive WebGL scenes** visualizing a multi-stage neural pipeline using custom GLSL shaders, floating-point path textures, a multi-pass post-processing chain, and data-dense telemetry overlays.
 
-## Highlights
+## How It Works (Graphics & Architecture)
 
-- **10 real-time 3D scenes** — each scene represents a stage of a distillation/pruning/training workflow with animated geometry, callouts, and telemetry overlays.
-- **Shader-driven motion (`src/gfx.js`)** — pulsing line networks, particle clouds, and "comet" runners streaming along curves via floating-point data textures. All heavy animation runs on the GPU.
-- **Interactive mouse lens & click shockwave** — moving the cursor bends and illuminates nearby nodes and edges; clicking triggers a radial wave across the scene.
-- **Built-in director & post-processing (`src/app.js`)** — auto-cycling scene choreography, orbit camera recovery after inactivity, inversion, and glitch toggles.
-- **Headless screenshot mode** — environment variables let you render frames directly without opening an interactive window.
-- **Zero-build workflow** — plain ES modules loaded directly in Electron; `npm install` is only needed for `three`.
+### 1. Multi-Pass Post-Processing Pipeline (`src/app.js`)
+Uses Three.js `EffectComposer` with:
+- `RenderPass` → `UnrealBloomPass` → custom **`FinalShader`** `ShaderPass` → `OutputPass`.
+- `FinalShader` exposes uniforms for film grain (`uGrain`), vignette (`uVig`), chromatic aberration (`uAb`), color inversion (`uInvert`), entry flash (`uFlash`), fade (`uFade`), and a 28-band horizontal glitch pass (`uGlitch`) hashed against `floor(uTime * 24.0)`.
+
+### 2. GPU-Driven Curves, Clouds & Comet Runners (`src/gfx.js`)
+All continuous motion runs in vertex/fragment shaders instead of updating vertex buffers on the CPU every frame:
+- `cubic()`, `quad()`, and `bundle()` generate randomized Bézier strand bundles once at scene creation.
+- `makeRunners()` packs curve control/path positions into a **float data texture** (`uPath`) and samples them on the GPU via `texelFetch` to animate glowing pulses streaming along thousands of strands simultaneously.
+- `Cloud` / `makePoints()` handle large shader-animated particle systems with per-point shape and seed attributes.
+
+### 3. Shared Interactive Mouse Lens & Shockwave
+- Moving the cursor updates shared shader uniforms so nodes and strands bend/illuminate toward the pointer while the camera applies subtle parallax.
+- Clicking emits a radial shockwave expanding across the active scene.
+- Auto-cycling waits during interaction and smoothly eases the orbit camera back to its default angle after ~6 seconds of idle time.
+
+### 4. Zero-Build Electron Shell & Headless Capture
+- Loads ES modules directly in Electron (`npm install` only fetches `three` — no Vite/Webpack step).
+- Supports deterministic offscreen capture via environment variables (`DECK_SHOTS`, `DECK_SIZE`, `DECK_ONLY`, `DECK_AT`, `DECK_MOUSE`, `DECK_CLICK`).
 
 ## Scenes
 
@@ -42,8 +55,6 @@ Real-time generative **3D HUD** built with **Electron** and **Three.js** (`ES mo
 | Drag | Orbit camera around the scene |
 | Scroll | Zoom in / out |
 
-Scene auto-cycling pauses while you interact and smoothly returns to the default camera angle after ~6 seconds of idle time.
-
 ### Keyboard
 
 | Key | Action |
@@ -67,8 +78,8 @@ signal-deck/
 ├── index.html           # Shell markup
 ├── package.json
 └── src/
-    ├── app.js           # Renderer loop, post-processing, director & input rig
-    ├── gfx.js           # Shader primitives (lines, clouds, texture runners, lens)
+    ├── app.js           # EffectComposer, FinalShader, director & input rig
+    ├── gfx.js           # GPU lines, particle clouds, texelFetch runners & lens
     ├── hud.js           # Data panels, meters, charts & log renderer
     ├── labels.js        # 3D-to-2D projected callout annotations
     ├── pipeline.js      # Simulated training constants & log generators
